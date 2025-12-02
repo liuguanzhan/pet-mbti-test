@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猫狗16MBTI - 探索您宠物的独特性格</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF7A00',
+                        secondary: '#3B82F6',
+                        neutral: '#F3F4F6',
+                        dark: '#1F2937',
+                        light: '#F9FAFB'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .card-flip {
+                perspective: 1000px;
+            }
+            .card-inner {
+                transition: transform 0.6s;
+                transform-style: preserve-3d;
+            }
+            .card-flip:hover .card-inner {
+                transform: rotateY(180deg);
+            }
+            .card-front, .card-back {
+                backface-visibility: hidden;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+            }
+            .card-back {
+                transform: rotateY(180deg);
+            }
+            .progress-bar {
+                transition: width 0.5s ease-in-out;
+            }
+            .pet-image {
+                filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
+            }
+            .btn-primary {
+                @apply bg-primary text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-orange-600 transition-all duration-300 transform hover:-translate-y-1;
+            }
+            .btn-secondary {
+                @apply bg-secondary text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-blue-600 transition-all duration-300 transform hover:-translate-y-1;
+            }
+            .section-title {
+                @apply text-3xl md:text-4xl font-bold text-dark mb-6 relative inline-block;
+            }
+            .section-title::after {
+                content: '';
+                @apply absolute -bottom-2 left-0 w-1/2 h-1 bg-primary rounded-full;
+            }
+            .nav-link {
+                @apply text-dark hover:text-primary transition-colors duration-300 font-medium;
+            }
+            .nav-link.active {
+                @apply text-primary font-bold;
+            }
+            .answer-option {
+                @apply p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-neutral transition-colors duration-200;
+            }
+            .answer-option.selected {
+                @apply bg-primary/10 border-primary text-primary font-medium;
+            }
+            .form-radio {
+                @apply h-4 w-4 text-primary border-gray-300 focus:ring-primary;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light font-sans">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md fixed w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5b708376b19a4b018f671c9a553d1c7f~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256247&x-signature=h1tENd3%2BbaZPaI7JAPC%2FLRSfldQ%3D" alt="猫狗16MBTI Logo" class="h-10">
+                <span class="text-xl font-bold text-primary">猫狗16MBTI</span>
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="nav-link active">首页</a>
+                <a href="#test" class="nav-link">开始测试</a>
+                <a href="#about" class="nav-link">关于MBTI</a>
+                <a href="#contact" class="nav-link">联系我们</a>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-dark focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#home" class="nav-link active">首页</a>
+                <a href="#test" class="nav-link">开始测试</a>
+                <a href="#about" class="nav-link">关于MBTI</a>
+                <a href="#contact" class="nav-link">联系我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 欢迎区域 -->
+    <section id="home" class="pt-24 pb-16 md:pt-32 md:pb-24">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-dark mb-6">
+                        探索您宠物的<span class="text-primary">独特性格</span>
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8">
+                        通过20道精心设计的猫狗MBTI测试题，深入了解您的宠物性格特点，获得个性化的饲养建议和互动方式，让您与爱宠的关系更加和谐！
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="#test" class="btn-primary text-center">
+                            <i class="fa fa-paw mr-2"></i>开始测试
+                        </a>
+                        <a href="#about" class="btn-secondary text-center">
+                            <i class="fa fa-info-circle mr-2"></i>了解更多
+                        </a>
+                        <!-- 首页分享按钮 -->
+                        <a href="javascript:;" id="home-share-btn" class="bg-purple-600 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-purple-700 transition-all duration-300 transform hover:-translate-y-1 text-center">
+                            <i class="fa fa-share-alt mr-2"></i>分享测试
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1f9c7deb41f64bed950ed2406cc0397f~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256243&x-signature=0aOt2RoneD%2FZqxOrCSHzhSxLHEA%3D" alt="宠物性格测试" class="w-full max-w-md pet-image animate-bounce-slow">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于MBTI区域 -->
+    <section id="about" class="py-16 bg-neutral">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-center mb-12">关于猫狗MBTI</h2>
+            <div class="flex flex-col md:flex-row items-center justify-between mb-16">
+                <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
+                    <h3 class="text-2xl font-bold text-dark mb-4">什么是MBTI？</h3>
+                    <p class="text-gray-600 mb-4">
+                        MBTI（迈尔斯-布里格斯类型指标）是一种人格类型理论模型，用于描述个体在获取信息、作出决策、对待生活等方面的心理活动规律。
+                    </p>
+                    <p class="text-gray-600">
+                        我们将这一理论应用于宠物，通过观察它们的行为习惯和反应，帮助您了解它们的性格特点，从而更好地照顾它们。测试包含20道题目，涵盖社交倾向、认知方式、决策方式和生活方式四个维度。
+                    </p>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e3f459c18f024fa1b50ae22785e05314~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256242&x-signature=BIgqIgU5H7M6IK1QXVKCDBL5zXo%3D" alt="MBTI测试" class="rounded-lg shadow-lg">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-users text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark mb-2">社交倾向 (E/I)</h3>
+                    <p class="text-gray-600">
+                        外向(E)的宠物更喜欢社交和互动，而内向(I)的宠物则更享受独处和安静的时光。
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-lightbulb-o text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark mb-2">认知方式 (S/N)</h3>
+                    <p class="text-gray-600">
+                        实感(S)的宠物注重当下和具体事物，而直觉(N)的宠物则更有想象力和创造力。
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-balance-scale text-green-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark mb-2">决策方式 (T/F)</h3>
+                    <p class="text-gray-600">
+                        思维(T)的宠物更理性和独立，而情感(F)的宠物则更敏感和依赖主人的情感反馈。
+                    </p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-calendar-check-o text-purple-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark mb-2">生活方式 (J/P)</h3>
+                    <p class="text-gray-600">
+                        判断(J)的宠物喜欢规律和计划，而知觉(P)的宠物则更随性和灵活。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 测试区域 -->
+    <section id="test" class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-center mb-12">开始您的宠物性格测试</h2>
+            
+            <!-- 宠物类型选择 -->
+            <div id="pet-selection" class="bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto mb-12">
+                <h3 class="text-2xl font-bold text-dark mb-6 text-center">选择您的宠物类型</h3>
+                <div class="flex flex-col md:flex-row justify-center space-y-6 md:space-y-0 md:space-x-8">
+                    <div class="pet-type-card cursor-pointer bg-neutral p-6 rounded-lg shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl flex-1 text-center" data-pet-type="cat">
+                        <div class="w-24 h-24 mx-auto mb-4 bg-white rounded-full flex items-center justify-center shadow-md">
+                            <i class="fa fa-paw text-primary text-4xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-dark mb-2">猫咪</h4>
+                        <p class="text-gray-600">独立自主，神秘优雅</p>
+                    </div>
+                    <div class="pet-type-card cursor-pointer bg-neutral p-6 rounded-lg shadow-md transform transition-all duration-300 hover:-translate-y-2 hover:shadow-xl flex-1 text-center" data-pet-type="dog">
+                        <div class="w-24 h-24 mx-auto mb-4 bg-white rounded-full flex items-center justify-center shadow-md">
+                            <i class="fa fa-paw text-secondary text-4xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-dark mb-2">狗狗</h4>
+                        <p class="text-gray-600">热情友好，忠诚可靠</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 测试问卷 -->
+            <div id="test-questions" class="hidden bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto">
+                <!-- 作答指引 -->
+                <div class="bg-primary/5 p-4 rounded-lg mb-6 text-gray-700">
+                    <i class="fa fa-lightbulb-o text-primary mr-2"></i>
+                    作答提示：请基于宠物「长期稳定的行为」选择（不是单次表现），如实勾选最符合的选项，无需刻意“美化”宠物行为~
+                </div>
+                
+                <!-- 进度条 -->
+                <div class="mb-8">
+                    <div class="flex justify-between text-sm text-gray-500 mb-1">
+                        <span>问题 <span id="current-question">1</span>/<span id="total-questions">20</span></span>
+                        <span>完成度: <span id="progress-percentage">0%</span></span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-primary h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 问题内容 -->
+                <div id="question-container">
+                    <h3 id="question-text" class="text-xl font-bold text-dark mb-6 text-center">问题加载中...</h3>
+                    <div id="answer-options" class="space-y-4">
+                        <!-- 选项将通过JS动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 导航按钮 -->
+                <div class="flex justify-between mt-8">
+                    <button id="prev-btn" class="btn-secondary opacity-50 cursor-not-allowed" disabled>
+                        <i class="fa fa-arrow-left mr-2"></i>上一题
+                    </button>
+                    <button id="next-btn" class="btn-primary">
+                        下一题<i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 测试结果 -->
+            <div id="test-result" class="hidden bg-white p-8 rounded-xl shadow-lg max-w-4xl mx-auto">
+                <div class="text-center mb-8">
+                    <h3 class="text-2xl font-bold text-dark mb-2">您的宠物性格类型是：</h3>
+                    <div class="inline-block bg-primary/10 text-primary text-3xl font-bold py-2 px-6 rounded-full mb-4">
+                        <span id="personality-type">ISTJ</span>
+                    </div>
+                    <h4 id="personality-name" class="text-xl font-bold text-dark mb-2">守护者</h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h5 class="text-lg font-bold text-dark mb-4">性格特点</h5>
+                        <ul id="personality-traits" class="list-disc list-inside space-y-2 text-gray-600">
+                            <!-- 特点将通过JS动态生成 -->
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-bold text-dark mb-4">适合的活动和环境</h5>
+                        <ul id="personality-activities" class="list-disc list-inside space-y-2 text-gray-600">
+                            <!-- 活动将通过JS动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- AI宠物画像 -->
+                <div class="mb-8">
+                    <h5 class="text-lg font-bold text-dark mb-4 text-center">AI宠物画像</h5>
+                    <div class="flex justify-center">
+                        <img id="ai-pet-image" src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4293802806564e8ab6db5c7f3cb4ea5b~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256246&x-signature=vv4G4s8FPQMxivx5PklLV81HZuQ%3D" alt="AI宠物画像" class="rounded-lg shadow-lg max-w-full h-auto">
+                    </div>
+                </div>
+
+                <!-- 饲养建议 -->
+                <div class="mb-8">
+                    <h5 class="text-lg font-bold text-dark mb-4">个性化饲养建议</h5>
+                    <div id="pet-care-tips" class="bg-neutral p-6 rounded-lg">
+                        <p class="text-gray-600 mb-4">
+                            根据您宠物的性格特点，我们为您提供以下饲养建议：
+                        </p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-600">
+                            <!-- 建议将通过JS动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 分享和重新测试 -->
+                <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <button id="share-btn" class="btn-secondary">
+                        <i class="fa fa-share-alt mr-2"></i>分享结果
+                    </button>
+                    <button id="retake-btn" class="btn-primary">
+                        <i class="fa fa-refresh mr-2"></i>重新测试
+                    </button>
+                </div>
+
+                <!-- 结果反馈入口 -->
+                <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                    <h5 class="font-medium mb-2">测试结果准确吗？</h5>
+                    <div class="flex space-x-4">
+                        <button class="feedback-btn px-4 py-2 bg-green-100 text-green-700 rounded" data-feedback="accurate">准确</button>
+                        <button class="feedback-btn px-4 py-2 bg-red-100 text-red-700 rounded" data-feedback="inaccurate">不准确</button>
+                    </div>
+                    <textarea class="mt-3 w-full p-2 border rounded" placeholder="若不准确，可描述宠物的实际行为~"></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-16 bg-neutral">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-center mb-12">联系我们</h2>
+            <div class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <p class="text-gray-600 mb-8 text-center">
+                    如果您有任何问题、建议或合作意向，欢迎随时联系我们！
+                </p>
+                <form id="contact-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                            <input type="text" id="name" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                        </div>
+                        <div>
+                            <label for="email" class="block text-gray-700 font-medium mb-2">邮箱</label>
+                            <input type="email" id="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="subject" class="block text-gray-700 font-medium mb-2">主题</label>
+                        <input type="text" id="subject" name="subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                    </div>
+                    <div>
+                        <label for="message" class="block text-gray-700 font-medium mb-2">留言</label>
+                        <textarea id="message" name="message" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required></textarea>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn-primary">
+                            <i class="fa fa-paper-plane mr-2"></i>发送留言
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5b708376b19a4b018f671c9a553d1c7f~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256247&x-signature=h1tENd3%2BbaZPaI7JAPC%2FLRSfldQ%3D" alt="猫狗16MBTI Logo" class="h-8">
+                        <span class="text-lg font-bold">猫狗16MBTI</span>
+                    </div>
+                    <p class="text-gray-400 mt-2">探索您宠物的独特性格</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                        <i class="fa fa-weixin text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                        <i class="fa fa-weibo text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                        <i class="fa fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300">
+                        <i class="fa fa-facebook text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6 text-center text-gray-400">
+                <p>&copy; 2025 猫狗16MBTI. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 分享弹窗（优化后） -->
+    <div id="share-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-dark">分享猫狗16MBTI测试</h3>
+                <button id="close-share-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- 分享类型选择 -->
+            <div class="mb-6">
+                <label class="block text-gray-700 font-medium mb-2">分享类型</label>
+                <div class="flex space-x-4">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="radio" name="share-type" value="entry" checked class="form-radio text-primary">
+                        <span>仅分享测试入口</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="radio" name="share-type" value="result" class="form-radio text-primary" disabled>
+                        <span>分享我的结果+入口</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 结果预览（仅分享结果时显示） -->
+            <div id="share-result-preview" class="mb-6 p-4 bg-primary/5 rounded-lg hidden">
+                <p class="text-gray-600">
+                    我的<span id="share-pet-type">猫咪</span>是<span id="share-personality-type" class="font-bold text-primary">ISTJ</span>（<span id="share-personality-name">守护者</span>），快来测测你的宠物是什么性格吧！
+                </p>
+            </div>
+
+            <!-- 分享文案（可编辑） -->
+            <div class="mb-6">
+                <label class="block text-gray-700 font-medium mb-2">分享文案</label>
+                <textarea id="share-content" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" rows="2" readonly>超准的猫狗16MBTI测试！20题测出宠物性格，还能获得专属饲养建议，快来试试～</textarea>
+            </div>
+
+            <!-- 分享平台 -->
+            <div class="flex justify-center space-x-4 mb-6">
+                <button class="share-platform-btn w-12 h-12 rounded-full bg-green-500 flex items-center justify-center text-white hover:bg-green-600 transition-colors duration-300" data-platform="wechat">
+                    <i class="fa fa-weixin text-xl"></i>
+                </button>
+                <button class="share-platform-btn w-12 h-12 rounded-full bg-red-500 flex items-center justify-center text-white hover:bg-red-600 transition-colors duration-300" data-platform="weibo">
+                    <i class="fa fa-weibo text-xl"></i>
+                </button>
+                <button class="share-platform-btn w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white hover:bg-blue-600 transition-colors duration-300" data-platform="qq">
+                    <i class="fa fa-qq text-xl"></i>
+                </button>
+                <button class="share-platform-btn w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center text-white hover:bg-purple-600 transition-colors duration-300" data-platform="copy">
+                    <i class="fa fa-copy text-xl"></i>
+                </button>
+            </div>
+
+            <!-- 分享链接 -->
+            <div class="relative">
+                <input type="text" id="share-link" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" readonly value="https://你的测试网址.com#test">
+                <button id="copy-link-btn" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-primary hover:text-orange-600">
+                    <i class="fa fa-copy"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div id="success-toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="flex items-center">
+            <i class="fa fa-check-circle mr-2"></i>
+            <span id="toast-message">操作成功！</span>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航栏激活状态
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            // 移动端菜单
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 关闭移动端菜单
+                    mobileMenu.classList.add('hidden');
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 监听滚动，更新导航栏激活状态
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    
+                    if (window.pageYOffset >= sectionTop - 200) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            // 测试相关变量
+            let currentQuestion = 0;
+            let petType = '';
+            let answers = [];
+            let selectedPersonality = '';
+            
+            // 测试问题数据（20题，每个维度5题）
+            const questions = {
+                cat: [
+                    // 社交倾向 (E/I) - 5题
+                    {
+                        text: "当家里来了新客人时，您的猫咪会怎么做？",
+                        options: [
+                            { text: "立刻躲起来，直到客人离开", value: "I", anchor: "持续回避社交" },
+                            { text: "好奇地观察客人", value: "N", anchor: "谨慎观察" },
+                            { text: "主动靠近客人求抚摸", value: "E", anchor: "主动社交" },
+                            { text: "保持距离，但会在远处观察", value: "S", anchor: "保持距离观察" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪如何度过大部分时间？",
+                        options: [
+                            { text: "睡觉或安静地休息", value: "I", anchor: "独处休息" },
+                            { text: "观察窗外的鸟类和活动", value: "S", anchor: "静态观察" },
+                            { text: "探索家里的每个角落", value: "N", anchor: "主动探索" },
+                            { text: "围绕主人寻求关注", value: "E", anchor: "主动寻求互动" }
+                        ]
+                    },
+                    {
+                        text: "当您带猫咪去宠物医院或陌生环境时，它会？",
+                        options: [
+                            { text: "紧张不安，一直躲在怀里", value: "I", anchor: "依赖主人回避环境" },
+                            { text: "好奇地观察周围环境", value: "E", anchor: "主动适应新环境" },
+                            { text: "保持警惕但不抗拒", value: "T", anchor: "理性警惕" },
+                            { text: "表现出明显的应激反应", value: "F", anchor: "情感应激" }
+                        ]
+                    },
+                    {
+                        text: "如果家里来了其他猫咪或宠物，您的猫咪会？",
+                        options: [
+                            { text: "主动接近并尝试互动", value: "E", anchor: "主动社交" },
+                            { text: "保持距离，避免接触", value: "I", anchor: "回避社交" },
+                            { text: "观察后再决定是否接近", value: "S", anchor: "谨慎评估" },
+                            { text: "表现出领地意识", value: "T", anchor: "理性护领地" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪喜欢在家人聚集的地方休息吗？",
+                        options: [
+                            { text: "喜欢，总是在家人附近休息", value: "E", anchor: "社交型休息" },
+                            { text: "不喜欢，更喜欢独自待在安静角落", value: "I", anchor: "独处型休息" },
+                            { text: "偶尔会，但需要有自己的空间", value: "S", anchor: "适度社交" },
+                            { text: "视心情而定，没有固定习惯", value: "P", anchor: "随性社交" }
+                        ]
+                    },
+                    // 认知方式 (S/N) - 5题
+                    {
+                        text: "当您给猫咪新玩具时，它的反应是？",
+                        options: [
+                            { text: "立刻兴奋地玩耍", value: "E", anchor: "即时互动" },
+                            { text: "谨慎地闻一闻再决定", value: "S", anchor: "细节观察" },
+                            { text: "创造性地探索玩具的不同玩法", value: "N", anchor: "创新探索" },
+                            { text: "可能完全忽略它", value: "I", anchor: "无兴趣" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪对家里的新物品（如家具、装饰品）的反应是？",
+                        options: [
+                            { text: "立刻好奇地探索", value: "N", anchor: "主动探索" },
+                            { text: "观察一段时间后再靠近", value: "S", anchor: "谨慎观察" },
+                            { text: "完全无视，继续做自己的事", value: "I", anchor: "无兴趣" },
+                            { text: "表现出警惕和不安", value: "F", anchor: "情感警惕" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪玩玩具时更倾向于？",
+                        options: [
+                            { text: "按照固定方式玩耍", value: "S", anchor: "固定模式" },
+                            { text: "尝试各种不同的玩法", value: "N", anchor: "创新玩法" },
+                            { text: "只玩几分钟就失去兴趣", value: "P", anchor: "兴趣多变" },
+                            { text: "专注地玩很长时间", value: "J", anchor: "专注持久" }
+                        ]
+                    },
+                    {
+                        text: "当您用逗猫棒或激光笔逗猫咪时，它会？",
+                        options: [
+                            { text: "按照固定路线追逐", value: "S", anchor: "固定反应" },
+                            { text: "尝试预测玩具的移动轨迹", value: "N", anchor: "预测探索" },
+                            { text: "只在心情好时配合", value: "F", anchor: "情感驱动" },
+                            { text: "总是充满热情地追逐", value: "E", anchor: "持续热情" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪对窗外的景象更关注什么？",
+                        options: [
+                            { text: "飞过的鸟类、昆虫等具体事物", value: "S", anchor: "具体关注" },
+                            { text: "远处的风景或移动的物体", value: "N", anchor: "宏观关注" },
+                            { text: "几乎不关注窗外", value: "I", anchor: "无兴趣" },
+                            { text: "所有移动的物体都感兴趣", value: "E", anchor: "广泛兴趣" }
+                        ]
+                    },
+                    // 决策方式 (T/F) - 5题
+                    {
+                        text: "当您感到难过时，您的猫咪会？",
+                        options: [
+                            { text: "主动靠近并安慰您", value: "F", anchor: "情感共鸣" },
+                            { text: "似乎察觉但保持距离", value: "T", anchor: "理性观察" },
+                            { text: "继续做自己的事", value: "P", anchor: "无反应" },
+                            { text: "表现出困惑但不知道如何反应", value: "J", anchor: "困惑纠结" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪如何处理冲突（如与其他宠物）？",
+                        options: [
+                            { text: "避免冲突，选择离开", value: "I", anchor: "回避冲突" },
+                            { text: "发出警告声但不会主动攻击", value: "T", anchor: "理性警告" },
+                            { text: "试图通过友好行为化解", value: "F", anchor: "情感化解" },
+                            { text: "直接面对并可能发起攻击", value: "E", anchor: "主动对抗" }
+                        ]
+                    },
+                    {
+                        text: "当您改变猫咪的食物或日常习惯时，它会？",
+                        options: [
+                            { text: "立刻接受新变化", value: "P", anchor: "适应力强" },
+                            { text: "坚决抗拒，拒绝接受", value: "T", anchor: "理性坚持" },
+                            { text: "逐渐适应，需要时间", value: "S", anchor: "渐进适应" },
+                            { text: "表现出焦虑和不安", value: "F", anchor: "情感焦虑" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪在要求食物时会？",
+                        options: [
+                            { text: "温柔地蹭腿提醒", value: "F", anchor: "情感表达" },
+                            { text: "大声叫唤直到得到食物", value: "T", anchor: "理性坚持" },
+                            { text: "在食盆旁安静等待", value: "J", anchor: "规律等待" },
+                            { text: "偶尔过来提醒，不坚持", value: "P", anchor: "随性提醒" }
+                        ]
+                    },
+                    {
+                        text: "当您阻止猫咪做某件事（如跳上桌子）时，它会？",
+                        options: [
+                            { text: "立刻停止，不再尝试", value: "T", anchor: "理性服从" },
+                            { text: "继续尝试，直到成功", value: "P", anchor: "坚持尝试" },
+                            { text: "表现出委屈的样子", value: "F", anchor: "情感表达" },
+                            { text: "转移目标，做其他事情", value: "S", anchor: "灵活转移" }
+                        ]
+                    },
+                    // 生活方式 (J/P) - 5题
+                    {
+                        text: "您的猫咪对日常作息的态度是？",
+                        options: [
+                            { text: "严格按照固定时间进食和休息", value: "J", anchor: "规律作息" },
+                            { text: "随性而为，没有固定规律", value: "P", anchor: "随性作息" },
+                            { text: "会提醒您按时喂食", value: "T", anchor: "理性提醒" },
+                            { text: "根据您的日程调整自己的作息", value: "F", anchor: "情感适应" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪对猫砂盆的使用习惯是？",
+                        options: [
+                            { text: "非常规律，几乎从不错误", value: "J", anchor: "规律使用" },
+                            { text: "偶尔会有不规律的情况", value: "P", anchor: "随性使用" },
+                            { text: "非常注重猫砂盆的清洁", value: "S", anchor: "细节关注" },
+                            { text: "对猫砂盆的条件不太在意", value: "N", anchor: "宏观忽视" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪进食时的习惯是？",
+                        options: [
+                            { text: "定时定量，非常规律", value: "J", anchor: "规律进食" },
+                            { text: "想吃就吃，没有固定时间", value: "P", anchor: "随性进食" },
+                            { text: "细嚼慢咽，非常挑剔", value: "S", anchor: "细节挑剔" },
+                            { text: "快速吃完，不挑食", value: "E", anchor: "快速进食" }
+                        ]
+                    },
+                    {
+                        text: "当您不在家时，您认为猫咪会？",
+                        options: [
+                            { text: "按照平时的作息生活", value: "J", anchor: "规律坚持" },
+                            { text: "探索平时被禁止的区域", value: "P", anchor: "随性探索" },
+                            { text: "想念您并等待您回家", value: "F", anchor: "情感思念" },
+                            { text: "享受独处的时光", value: "I", anchor: "独处享受" }
+                        ]
+                    },
+                    {
+                        text: "您的猫咪对梳毛、剪指甲等护理行为的态度是？",
+                        options: [
+                            { text: "非常配合，习惯固定流程", value: "J", anchor: "规律配合" },
+                            { text: "视心情而定，有时配合有时抗拒", value: "P", anchor: "随性配合" },
+                            { text: "总是抗拒，需要强迫进行", value: "T", anchor: "理性抗拒" },
+                            { text: "逐渐适应，需要耐心引导", value: "F", anchor: "情感适应" }
+                        ]
+                    }
+                ],
+                dog: [
+                    // 社交倾向 (E/I) - 5题
+                    {
+                        text: "当家里来了新客人时，您的狗狗会怎么做？",
+                        options: [
+                            { text: "热情地迎接并寻求关注", value: "E", anchor: "主动社交" },
+                            { text: "警惕地吠叫，直到确认安全", value: "S", anchor: "谨慎警惕" },
+                            { text: "友好但保持一定距离", value: "F", anchor: "温和社交" },
+                            { text: "躲在角落里观察", value: "I", anchor: "回避社交" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗在公园或户外遇到其他狗狗时，会？",
+                        options: [
+                            { text: "立刻跑过去想要一起玩", value: "E", anchor: "主动社交" },
+                            { text: "保持距离，观察后再决定", value: "I", anchor: "谨慎社交" },
+                            { text: "表现出友好但不主动靠近", value: "F", anchor: "温和社交" },
+                            { text: "警惕地吠叫，保持戒备", value: "T", anchor: "理性警惕" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗最喜欢的活动是？",
+                        options: [
+                            { text: "与其他狗狗一起玩耍", value: "E", anchor: "社交活动" },
+                            { text: "独自探索周围环境", value: "N", anchor: "独处探索" },
+                            { text: "与主人进行训练或游戏", value: "J", anchor: "规律互动" },
+                            { text: "安静地陪伴在主人身边", value: "I", anchor: "陪伴独处" }
+                        ]
+                    },
+                    {
+                        text: "当家里有很多访客时，您的狗狗会？",
+                        options: [
+                            { text: "兴奋地在人群中穿梭", value: "E", anchor: "活跃社交" },
+                            { text: "找个安静的地方休息", value: "I", anchor: "回避社交" },
+                            { text: "在主人身边守护", value: "T", anchor: "理性守护" },
+                            { text: "轮流与每位访客互动", value: "F", anchor: "温和社交" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗对陌生人的态度是？",
+                        options: [
+                            { text: "对所有人都友好热情", value: "E", anchor: "广泛社交" },
+                            { text: "谨慎地评估后再决定是否友好", value: "S", anchor: "谨慎评估" },
+                            { text: "保持警惕，只对熟悉的人友好", value: "I", anchor: "选择性社交" },
+                            { text: "根据对方的行为和语气反应", value: "F", anchor: "情感判断" }
+                        ]
+                    },
+                    // 认知方式 (S/N) - 5题
+                    {
+                        text: "当您给狗狗新指令时，它的反应是？",
+                        options: [
+                            { text: "立即执行并寻求奖励", value: "J", anchor: "规律执行" },
+                            { text: "选择性地回应，取决于它的兴趣", value: "P", anchor: "兴趣驱动" },
+                            { text: "尝试理解指令背后的意图", value: "N", anchor: "深度理解" },
+                            { text: "专注地观察您的手势和表情", value: "S", anchor: "细节观察" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗对新玩具的反应是？",
+                        options: [
+                            { text: "立刻兴奋地玩耍", value: "E", anchor: "即时互动" },
+                            { text: "先闻一闻，熟悉后再玩", value: "S", anchor: "细节熟悉" },
+                            { text: "尝试各种不同的玩法", value: "N", anchor: "创新探索" },
+                            { text: "可能不太感兴趣", value: "I", anchor: "无兴趣" }
+                        ]
+                    },
+                    {
+                        text: "当您带狗狗去新的公园或户外场所时，它会？",
+                        options: [
+                            { text: "快速探索整个区域", value: "N", anchor: "广泛探索" },
+                            { text: "专注于眼前的事物（如玩具、其他狗狗）", value: "S", anchor: "细节关注" },
+                            { text: "紧紧跟在主人身边", value: "F", anchor: "情感依赖" },
+                            { text: "有选择地探索感兴趣的地方", value: "T", anchor: "理性选择" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗玩捡球游戏时更倾向于？",
+                        options: [
+                            { text: "按照固定路线捡球", value: "S", anchor: "固定模式" },
+                            { text: "尝试不同的路线和方式", value: "N", anchor: "创新模式" },
+                            { text: "玩几次就失去兴趣", value: "P", anchor: "兴趣多变" },
+                            { text: "可以一直玩下去", value: "J", anchor: "专注持久" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗对声音的反应是？",
+                        options: [
+                            { text: "对所有声音都敏感，会寻找声源", value: "S", anchor: "细节敏感" },
+                            { text: "只对熟悉或重要的声音有反应", value: "N", anchor: "选择性敏感" },
+                            { text: "容易被声音吓到", value: "F", anchor: "情感敏感" },
+                            { text: "很少对声音做出反应", value: "T", anchor: "理性不敏感" }
+                        ]
+                    },
+                    // 决策方式 (T/F) - 5题
+                    {
+                        text: "当您感到难过时，您的狗狗会？",
+                        options: [
+                            { text: "主动靠近并安慰您", value: "F", anchor: "情感共鸣" },
+                            { text: "表现出困惑但尝试理解", value: "N", anchor: "深度理解" },
+                            { text: "继续做自己的事", value: "T", anchor: "理性无反应" },
+                            { text: "变得焦虑并寻求您的注意", value: "E", anchor: "情感焦虑" }
+                        ]
+                    },
+                    {
+                        text: "当遇到其他不友好的狗狗时，您的狗狗会？",
+                        options: [
+                            { text: "主动避让，避免冲突", value: "F", anchor: "情感回避" },
+                            { text: "表现出戒备，准备反击", value: "T", anchor: "理性戒备" },
+                            { text: "寻求主人的保护", value: "I", anchor: "依赖保护" },
+                            { text: "试图通过友好行为化解", value: "E", anchor: "主动化解" }
+                        ]
+                    },
+                    {
+                        text: "当您阻止狗狗做某件事（如咬家具）时，它会？",
+                        options: [
+                            { text: "立刻停止，听从指令", value: "T", anchor: "理性服从" },
+                            { text: "继续尝试，需要反复提醒", value: "P", anchor: "坚持尝试" },
+                            { text: "表现出委屈的样子", value: "F", anchor: "情感表达" },
+                            { text: "转移目标，做其他事情", value: "S", anchor: "灵活转移" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗在训练中表现如何？",
+                        options: [
+                            { text: "快速学习，遵守规则", value: "T", anchor: "理性学习" },
+                            { text: "需要耐心引导，情感激励更有效", value: "F", anchor: "情感学习" },
+                            { text: "注意力不集中，容易分心", value: "P", anchor: "注意力分散" },
+                            { text: "非常专注，喜欢学习新技能", value: "J", anchor: "专注学习" }
+                        ]
+                    },
+                    {
+                        text: "当家里有其他宠物时，您的狗狗会？",
+                        options: [
+                            { text: "主动靠近，尝试建立友好关系", value: "F", anchor: "情感友好" },
+                            { text: "保持距离，建立自己的领地", value: "T", anchor: "理性护领地" },
+                            { text: "忽略其他宠物，专注于主人", value: "I", anchor: "专注主人" },
+                            { text: "与其他宠物一起玩耍", value: "E", anchor: "社交互动" }
+                        ]
+                    },
+                    // 生活方式 (J/P) - 5题
+                    {
+                        text: "您的狗狗如何度过一天中的大部分时间？",
+                        options: [
+                            { text: "活跃地玩耍和探索", value: "E", anchor: "活跃生活" },
+                            { text: "规律地进食、玩耍和休息", value: "J", anchor: "规律生活" },
+                            { text: "随性生活，没有固定安排", value: "P", anchor: "随性生活" },
+                            { text: "安静地观察周围环境", value: "I", anchor: "静态观察" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗进食时的习惯是？",
+                        options: [
+                            { text: "定时定量，非常规律", value: "J", anchor: "规律进食" },
+                            { text: "想吃就吃，没有固定时间", value: "P", anchor: "随性进食" },
+                            { text: "快速吃完，不挑食", value: "E", anchor: "快速进食" },
+                            { text: "细嚼慢咽，对食物有要求", value: "S", anchor: "细节挑剔" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗对散步的态度是？",
+                        options: [
+                            { text: "每天固定时间提醒您带它出去", value: "J", anchor: "规律散步" },
+                            { text: "什么时候出去都可以，没有要求", value: "P", anchor: "随性散步" },
+                            { text: "喜欢探索新路线", value: "N", anchor: "创新探索" },
+                            { text: "偏好熟悉的路线", value: "S", anchor: "固定路线" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗对睡觉地点的选择是？",
+                        options: [
+                            { text: "有固定的睡觉地点，从不改变", value: "J", anchor: "固定地点" },
+                            { text: "喜欢尝试不同的地方睡觉", value: "P", anchor: "随性地点" },
+                            { text: "总是在主人身边睡觉", value: "F", anchor: "情感依赖" },
+                            { text: "喜欢独自在安静的地方睡觉", value: "I", anchor: "独处地点" }
+                        ]
+                    },
+                    {
+                        text: "您的狗狗对洗澡、梳毛等护理行为的态度是？",
+                        options: [
+                            { text: "非常配合，习惯固定流程", value: "J", anchor: "规律配合" },
+                            { text: "视心情而定，有时配合有时抗拒", value: "P", anchor: "随性配合" },
+                            { text: "总是抗拒，需要强迫进行", value: "T", anchor: "理性抗拒" },
+                            { text: "逐渐适应，享受护理过程", value: "F", anchor: "情感适应" }
+                        ]
+                    }
+                ]
+            };
+            
+            // 性格类型数据
+            const personalityTypes = {
+                cat: {
+                    "ISTJ": {
+                        name: "守护者",
+                        traits: [
+                            "非常注重秩序和规律",
+                            "喜欢按部就班的生活",
+                            "对自己的领地有强烈的保护意识",
+                            "独立性强，但也重视与主人的关系",
+                            "对食物和生活习惯非常挑剔"
+                        ],
+                        activities: [
+                            "规律的喂食和休息时间",
+                            "安静的家庭环境",
+                            "有自己专属的空间和物品",
+                            "简单但熟悉的游戏和互动"
+                        ],
+                        tips: [
+                            "保持固定的作息时间，不要轻易改变",
+                            "提供安全、稳定的生活环境",
+                            "尊重猫咪的个人空间，不要强迫互动",
+                            "使用正向强化进行训练，避免惩罚",
+                            "定期梳理毛发，保持清洁"
+                        ],
+                        image: "https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4293802806564e8ab6db5c7f3cb4ea5b~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256246&x-signature=vv4G4s8FPQMxivx5PklLV81HZuQ%3D"
+                    },
+                    "ISFJ": {
+                        name: "照顾者",
+                        traits: [
+                            "温柔体贴，善于察觉主人的情绪",
+                            "喜欢照顾和陪伴主人",
+                            "对熟悉的环境和人有强烈的依恋",
+                            "安静但非常忠诚",
+                            "可能会过度担心和焦虑"
+                        ],
+                        activities: [
+                            "温柔的抚摸和互动",
+                            "安静的陪伴时光",
+                            "熟悉的环境和 routine",
+                            "简单的游戏和玩具"
+                        ],
+                        tips: [
+                            "给予足够的关注和 affection",
+                            "创造安全、舒适的环境",
+                            "避免突然的变化和压力",
+                            "提供舒适的休息场所",
+                            "定期健康检查，关注心理健康"
+                        ],
+                        image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1f9c7deb41f64bed950ed2406cc0397f~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256243&x-signature=0aOt2RoneD%2FZqxOrCSHzhSxLHEA%3D"
+                    },
+                    "INFJ": {
+                        name: "理想主义者",
+                        traits: [
+                            "敏感且有洞察力",
+                            "对主人的情绪有强烈的感知",
+                            "喜欢深度的情感连接",
+                            "有自己的想法和偏好",
+                            "可能显得神秘和难以理解"
+                        ],
+                        activities: [
+                            "安静的互动和情感交流",
+                            "智力游戏和解谜玩具",
+                            "观察窗外的自然世界",
+                            "有规律但不过于严格的生活"
+                        ],
+                        tips: [
+                            "尊重猫咪的独立性和个性",
+                            "提供智力刺激和环境丰富化",
+                            "建立深度的情感连接，但不要过度干扰",
+                            "注意观察猫咪的情绪变化",
+                            "提供安全的探索空间"
+                        ],
+                        image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e3f459c18f024fa1b50ae22785e05314~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256242&x-signature=BIgqIgU5H7M6IK1QXVKCDBL5zXo%3D"
+                    },
+                    "INTJ": {
+                        name: "战略家",
+                        traits: [
+                            "独立且有思想",
+                            "喜欢掌控自己的环境",
+                            "对周围环境有强烈的观察力",
+                            "可能显得冷漠或疏离",
+                            "有自己的规则和偏好"
+                        ],
+                        activities: [
+                            "智力游戏和挑战",
+                            "独立探索和观察",
+                            "有控制感的互动",
+                            "安静的思考时间"
+                        ],
+                        tips: [
+                            "尊重猫咪的独立性和空间",
+                            "提供智力刺激和挑战",
+                            "避免强迫互动或改变",
+                            "建立信任关系，但保持适当距离",
+                            "提供安全的高处观察点"
+                        ],
+                        image: "https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/4293802806564e8ab6db5c7f3cb4ea5b~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256246&x-signature=vv4G4s8FPQMxivx5PklLV81HZuQ%3D"
+                    },
+                    "ISTP": {
+                        name: "探险家",
+                        traits: [
+                            "好奇且善于观察",
+                            "喜欢探索和解决问题",
+                            "独立性强，喜欢自己做决定",
+                            "对新事物感兴趣但谨慎",
+                            "可能显得 aloof 但实际上很聪明"
+                        ],
+                        activities: [
+                            "探索新环境和物品",
+                            "解谜玩具和智力游戏",
+                            "观察和捕猎游戏",
+                            "独立的玩耍时间"
+                        ],
+                        tips: [
+                            "提供丰富的环境刺激和探索机会",
+                            "给予足够的独立空间",
+                            "使用正向强化进行训练",
+                            "提供安全的户外探索机会（如有可能）",
+                            "定期更新玩具和环境"
+                        ],
+                        image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1f9c7deb41f64bed950ed2406cc0397f~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256243&x-signature=0aOt2RoneD%2FZqxOrCSHzhSxLHEA%3D"
+                    },
+                    "ISFP": {
+                        name: "艺术家",
+                        traits: [
+                            "温柔且敏感",
+                            "喜欢美好的事物和舒适的环境",
+                            "对主人的情感反馈很在意",
+                            "可能有些害羞或内向",
+                            "有自己独特的品味和偏好"
+                        ],
+                        activities: [
+                            "安静的互动和抚摸",
+                            "舒适的休息空间",
+                            "简单的游戏和玩具",
+                            "观察自然和周围环境"
+                        ],
+                        tips: [
+                            "创造舒适、美观的生活环境",
+                            "给予温柔的关注和 affection",
+                            "避免大声噪音和突然的变化",
+                            "提供舒适的休息场所和 hiding spots",
+                            "使用温和的方式进行互动和训练"
+                        ],
+                        image: "https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/e3f459c18f024fa1b50ae22785e05314~tplv-a9rns2rl98-image.image?rcl=2025120216301397ABD44F8BCC8406AB4B&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767256242&x-signature=BIgqIgU5H7M6IK1QXVKCDBL5zXo%3D"
+                    },
+                    "INFP": {
+                        name: "调停者",
+                        traits: [
+                            "理想主义且富有同情心",
+                            "对主人的情绪非常敏感",
+                            "喜欢和平和谐的环境",
+                            "可能有些害羞或内向",
+                            "有丰富的内心世界"
+                        ],
+                        activities: [
+                            "安静的情感交流",
+                            "观察自然
